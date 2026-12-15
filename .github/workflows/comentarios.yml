@@ -1,0 +1,19 @@
+name: Contestador de comentarios
+# Cada 5 min toca la revisión completa del contestador de @luismatos.ia en Vercel.
+# La clave vive en Settings → Secrets → COMENTARIOS_CLAVE (nunca en este archivo).
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+jobs:
+  tocar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Revisar comentarios
+        env:
+          K: ${{ secrets.COMENTARIOS_CLAVE }}
+        run: |
+          code=$(curl -s -o r.json -w "%{http_code}" --max-time 120 "https://luismatosia.vercel.app/api/comentarios?k=$K")
+          python3 -c "import json;d=json.load(open('r.json'));print(d.get('modo'),'revisados',d.get('revisados'),'atendidos',d.get('atendidos'),d.get('error',''))" || true
+          test "$code" = "200"
